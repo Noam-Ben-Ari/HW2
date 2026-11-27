@@ -90,17 +90,18 @@ public class BigramModel {
         StringBuilder sb = new StringBuilder();
         int vocab_size = 0;
 
+        // Read the file line by line, normalize words, and build the vocabulary
         String line;
-        while ((line = br.readLine()) != null) {
-            
+        while ((line = br.readLine()) != null && vocab_size < MAX_VOCABULARY_SIZE) {
             for (String token : line.trim().split("\\s+")) {
-                
                 String normalized = normalizeWord(token);
-                if (normalized != null) {
+                if (normalized != null) { 
                     
+                    // Check if the normalized word is already in the vocabulary
                     if (findIndex(sb.toString().trim().split("\\s+"), normalized) == ELEMENT_NOT_FOUND) {
                         sb.append(normalized).append(" ");
                         
+                        // Increment the vocabulary size and check if it exceeds the maximum allowed size
                         vocab_size++;
                         if (vocab_size >= MAX_VOCABULARY_SIZE) {
                             break;
@@ -127,18 +128,22 @@ public class BigramModel {
         
         int[][] counts = new int[vocabulary.length][vocabulary.length];
 
+        // Read the file line by line, normalize words, and build the bigram counts
         String line;
         while ((line = br.readLine()) != null) {
+
+            // Split the line into tokens and normalize them
             String[] tokens = line.trim().split("\\s+");
             String prevWord = normalizeWord(tokens[0]);
-
             for (int i = 1; i < tokens.length; i++) {
-                String currentWord = normalizeWord(tokens[i]);
                 
+                // Check if both the previous and current words in the sentence are valid
+                String currentWord = normalizeWord(tokens[i]);
                 if (currentWord != null && prevWord != null) {
                     int prevIndex = findIndex(vocabulary, prevWord);
                     int currentIndex = findIndex(vocabulary, currentWord);
 
+                    // If both words are found in the vocabulary, increment the count for the bigram
                     if (prevIndex != ELEMENT_NOT_FOUND && currentIndex != ELEMENT_NOT_FOUND) {
                         counts[prevIndex][currentIndex]++;
                     }
@@ -157,8 +162,9 @@ public class BigramModel {
      */
     public void saveModel(String fileName) throws IOException { // Question 3
         File to = new File(fileName);
-        
         BufferedWriter voc = new BufferedWriter(new FileWriter(to + VOC_FILE_SUFFIX));
+        
+        // Write the vocabulary size and each word with its index to the vocabulary file
         voc.write(mVocabulary.length + " words\n");
         for (int i = 0; i < mVocabulary.length; i++) {
             voc.write(i + "," + mVocabulary[i] + "\n");
@@ -166,6 +172,8 @@ public class BigramModel {
         voc.close();
 
         BufferedWriter counts = new BufferedWriter(new FileWriter(to + COUNTS_FILE_SUFFIX));
+
+        // Write the bigram counts to the counts file
         for (int i = 0; i < mBigramCounts.length; i++) {
             for (int j = 0; j < mBigramCounts[i].length; j++) {
                 if (mBigramCounts[i][j] > 0) {
@@ -183,8 +191,11 @@ public class BigramModel {
         File from_voc = new File(fileName + VOC_FILE_SUFFIX);
         BufferedReader voc = new BufferedReader(new FileReader(from_voc));
 
-        String line = voc.readLine(); // Read the first line (number of words)
+        // Read the first line (number of words) and initialize the vocabulary array
+        String line = voc.readLine();
         mVocabulary = new String[Integer.parseInt(line.split(" ")[0])];
+        
+        // Read each line and populate the vocabulary array
         while ((line = voc.readLine()) != null) {
             int index = Integer.parseInt(line.split(",")[0]);
             String word = line.split(",")[1];
@@ -194,7 +205,11 @@ public class BigramModel {
 
         File from_counts = new File(fileName + COUNTS_FILE_SUFFIX);
         BufferedReader counts = new BufferedReader(new FileReader(from_counts));
+        
+        // Initialize the bigram counts matrix with the appropriate dimensions
         mBigramCounts = new int[mVocabulary.length][mVocabulary.length];
+        
+        // Read each line and populate the bigram counts matrix
         while ((line = counts.readLine()) != null) {
             int index1 = Integer.parseInt(line.split(",")[0]);
             int index2 = Integer.parseInt(line.split(",")[1].split(":")[0]);
@@ -211,8 +226,29 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        String[] words = sentence.split(" ");
+        
+        // Empty sentence is considered legal
+        if (words.length == 0) {
+            return true;
+        
+        }
+
+        // Check if the first/single word is in the vocabulary
+        String prevWord = words[0];
+        if (getWordIndex(prevWord) == ELEMENT_NOT_FOUND) {
+            return false;
+        }
+
+        // Check if each pair of consecutive words in the sentence forms a legal bigram according to the model 
+        for (int i = 1; i < words.length; i++) {
+            String currentWord = words[i];
+            if (getBigramCount(prevWord, currentWord) == 0) {
+                return false;
+            }
+            prevWord = currentWord;
+        }
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
