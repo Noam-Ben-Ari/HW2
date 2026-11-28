@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Locale;
 
 public class BigramModel {
@@ -226,13 +227,13 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        String[] words = sentence.split(" ");
-        
         // Empty sentence is considered legal
-        if (words.length == 0) {
+        if (sentence.isEmpty()) {
             return true;
         
         }
+
+        String[] words = sentence.trim().split("\\s+");
 
         // Check if the first/single word is in the vocabulary
         String prevWord = words[0];
