@@ -47,6 +47,6 @@ public class NaiveInventory implements Inventory {
 
 	// Returns the array of Collectibles that is stored in the field of this class
 	public Collectible[] getCollArr() {
-		return collectibles.clone();
+		return collectibles;
 	}
 }

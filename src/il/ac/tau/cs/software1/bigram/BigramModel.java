@@ -227,7 +227,7 @@ public class BigramModel {
      */
     public boolean isLegalSentence(String sentence) { // Question 5
         // Empty sentence is considered legal
-        if (sentence.isEmpty()) {
+        if (sentence.trim().isEmpty()) {
             return true;
         
         }
